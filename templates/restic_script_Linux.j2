@@ -205,8 +205,8 @@ set -uxo pipefail
 {#
   Define paths
 #}
-{% macro paths(repo) -%}
-{% set src = repo.get('src') %}{% if src is not none and src is not string %}  {% for path in src %} --path {{ path }}{% endfor %}{% elif src is string %}--path {{ src }}{% else %}--path {{ repo.get('stdin_filename', '') }}{% endif %}
+{% macro paths(repo, normalized_src=none) -%}
+{% set src = normalized_src if normalized_src is not none else repo.get('src') %}{% if src is not none and src is not string %}  {% for path in src %} --path {{ path }}{% endfor %}{% elif src is string %}--path {{ src }}{% else %}--path {{ repo.get('stdin_filename', '') }}{% endif %}
 {%- endmacro %}
 {#
   Define retention pattern
@@ -328,7 +328,7 @@ esac
   Define stdin forget commands
 #}
 {% if not (item.skip_forget is defined and item.skip_forget) %}
-{{ restic_install_path }}/restic forget {{ paths(item) }} {{ retention_pattern(item) }} {% if item.prune is defined and item.prune == true %}--prune{% endif %} {% if item.forget_extra_args is defined %}{{ item.forget_extra_args }}{% endif %} {{ forget_output_log }}
+{{ restic_install_path }}/restic forget {{ paths(item, restic_forget_src if item.src is defined else none) }} {{ retention_pattern(item) }} {% if item.prune is defined and item.prune == true %}--prune{% endif %} {% if item.forget_extra_args is defined %}{{ item.forget_extra_args }}{% endif %} {{ forget_output_log }}
 
 FORGET_EXIT_CODE=$?
 

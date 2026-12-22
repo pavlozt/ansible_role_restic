@@ -27,6 +27,11 @@
     mode: '0700'
     owner: '{{ restic_dir_owner }}'
     group: '{{ restic_dir_group }}'
+  vars:
+    restic_forget_src: >-
+      {{ (item.src | regex_replace('(?<!^)/+$', ''))
+         if item.src is string
+         else (item.src | default([]) | map('regex_replace', '(?<!^)/+$', '') | list) }}
   no_log: "{{ restic_no_log }}"
   with_items: '{{ restic_backups }}'
   when:
