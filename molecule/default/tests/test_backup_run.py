@@ -51,3 +51,21 @@ def test_failed_pre_backup_command_aborts_backup(host):
         "monitoring_ran": False,
     }, f"Exit code: {result.rc}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
 
+
+def test_forget_paths_are_normalized_without_changing_backup_sources(host):
+    script = host.file(f"{RESTIC_DIR}/backup-test_forget_path_normalization.sh")
+    assert script.exists
+    content = script.content_string
+
+    assert "BACKUP_SOURCE='/opt/restic/// /'" in content
+    assert "restic backup $BACKUP_SOURCE" in content
+    assert "--path /opt/restic --path /" in content
+
+
+def test_forget_path_is_normalized_for_scalar_source(host):
+    script = host.file(SCRIPT_PATH)
+    content = script.content_string
+
+    assert "BACKUP_SOURCE=/opt/restic/" in content
+    assert "forget --path /opt/restic" in content
+

@@ -24,6 +24,13 @@
         scheduled: false
         pre_backup_cmd: /bin/false
         monitoring_call: touch /opt/restic/log/test_pre_backup_failure-monitoring
+      test_forget_path_normalization:
+        name: test_forget_path_normalization
+        repo: local
+        src:
+          - /opt/restic///
+          - /
+        scheduled: false
 
     # useful for debug
     restic_no_log: false
